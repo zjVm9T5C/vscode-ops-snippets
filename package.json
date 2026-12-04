@@ -1,0 +1,53 @@
+{
+  "name": "ops-snippets",
+  "displayName": "Ops Snippet Pack",
+  "description": "Local snippets for Salt SLS, systemd, nftables review, shell operations, Pulumi TypeScript and loopback Python clients.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "salt",
+    "sls",
+    "systemd",
+    "nftables",
+    "pulumi",
+    "kubernetes",
+    "shell",
+    "snippets"
+  ],
+  "contributes": {
+    "snippets": [
+      {
+        "language": "yaml",
+        "path": "./snippets/yaml.json"
+      },
+      {
+        "language": "sls",
+        "path": "./snippets/yaml.json"
+      },
+      {
+        "language": "shellscript",
+        "path": "./snippets/shellscript.json"
+      },
+      {
+        "language": "typescript",
+        "path": "./snippets/typescript.json"
+      },
+      {
+        "language": "ini",
+        "path": "./snippets/ini.json"
+      },
+      {
+        "language": "python",
+        "path": "./snippets/python.json"
+      }
+    ]
+  }
+}

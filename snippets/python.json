@@ -1,0 +1,49 @@
+{
+  "Python: loopback HTTP GET": {
+    "prefix": "py-loopback-get",
+    "body": [
+      "import json",
+      "import urllib.request",
+      "",
+      "url = \"http://127.0.0.1:${1:8000}/${2:snapshot}\"",
+      "with urllib.request.urlopen(url, timeout=${3:3}) as response:",
+      "    payload = response.read(${4:262144})",
+      "    data = json.loads(payload.decode(\"utf-8\"))",
+      "print(data)"
+    ],
+    "description": "Fetch JSON from a loopback-only HTTP endpoint"
+  },
+  "Python: bridge health check": {
+    "prefix": "py-bridge-health",
+    "body": [
+      "import urllib.error",
+      "import urllib.request",
+      "",
+      "request = urllib.request.Request(",
+      "    \"http://127.0.0.1:${1:8000}/health\",",
+      "    headers={\"Accept\": \"application/json\"},",
+      ")",
+      "try:",
+      "    with urllib.request.urlopen(request, timeout=${2:3}) as response:",
+      "        print(response.status, response.read().decode(\"utf-8\"))",
+      "except urllib.error.HTTPError as error:",
+      "    print(\"HTTP\", error.code, error.read().decode(\"utf-8\"))"
+    ],
+    "description": "Check a loopback bridge without sending credentials"
+  },
+  "Python: bounded JSON reader": {
+    "prefix": "py-bounded-json",
+    "body": [
+      "import json",
+      "",
+      "MAX_BYTES = ${1:262144}",
+      "raw = ${2:payload}",
+      "if len(raw) > MAX_BYTES:",
+      "    raise ValueError(\"payload exceeds size limit\")",
+      "value = json.loads(raw.decode(\"utf-8\"))",
+      "if not isinstance(value, dict):",
+      "    raise ValueError(\"payload must be a JSON object\")"
+    ],
+    "description": "Read a JSON object with an explicit size cap and type check"
+  }
+}

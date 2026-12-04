@@ -1,0 +1,88 @@
+{
+  "Pulumi: config values": {
+    "prefix": "pulumi-config",
+    "body": [
+      "const config = new pulumi.Config();",
+      "const ${1:name} = config.get(\"${2:key}\") ?? \"${3:default}\";",
+      "const ${4:count} = config.getNumber(\"${5:countKey}\") ?? ${6:1};"
+    ],
+    "description": "Read string and numeric values from the Pulumi stack config"
+  },
+  "Pulumi: namespace": {
+    "prefix": "pulumi-namespace",
+    "body": [
+      "const ${1:ns} = new k8s.core.v1.Namespace(\"${2:name}\", {",
+      "    metadata: {",
+      "        name: \"${2:name}\",",
+      "        labels: { \"app.kubernetes.io/managed-by\": \"pulumi\" },",
+      "    },",
+      "});"
+    ],
+    "description": "Create a labelled Kubernetes namespace"
+  },
+  "Pulumi: Deployment": {
+    "prefix": "pulumi-deployment",
+    "body": [
+      "const ${1:app} = new k8s.apps.v1.Deployment(\"${2:name}\", {",
+      "    metadata: {",
+      "        name: \"${2:name}\",",
+      "        namespace: ${3:ns}.metadata.name,",
+      "    },",
+      "    spec: {",
+      "        replicas: ${4:1},",
+      "        selector: { matchLabels: { app: \"${2:name}\" } },",
+      "        template: {",
+      "            metadata: { labels: { app: \"${2:name}\" } },",
+      "            spec: {",
+      "                containers: [{",
+      "                    name: \"${2:name}\",",
+      "                    image: \"${5:nginx:1.27-alpine}\",",
+      "                    ports: [{ containerPort: ${6:80} }],",
+      "                }],",
+      "            },",
+      "        },",
+      "    },",
+      "});"
+    ],
+    "description": "Create a Kubernetes Deployment resource"
+  },
+  "Pulumi: ClusterIP Service": {
+    "prefix": "pulumi-service",
+    "body": [
+      "const ${1:svc} = new k8s.core.v1.Service(\"${2:name}\", {",
+      "    metadata: {",
+      "        name: \"${2:name}\",",
+      "        namespace: ${3:ns}.metadata.name,",
+      "    },",
+      "    spec: {",
+      "        selector: { app: \"${4:app-label}\" },",
+      "        ports: [{ port: ${5:80}, targetPort: ${6:80} }],",
+      "        type: \"ClusterIP\",",
+      "    },",
+      "});"
+    ],
+    "description": "Create a ClusterIP Service resource"
+  },
+  "Pulumi: ConfigMap": {
+    "prefix": "pulumi-configmap",
+    "body": [
+      "const ${1:cm} = new k8s.core.v1.ConfigMap(\"${2:name}\", {",
+      "    metadata: {",
+      "        name: \"${2:name}\",",
+      "        namespace: ${3:ns}.metadata.name,",
+      "    },",
+      "    data: {",
+      "        \"${4:key}\": \"${5:value}\",",
+      "    },",
+      "});"
+    ],
+    "description": "Create a non-secret ConfigMap"
+  },
+  "Pulumi: stack export": {
+    "prefix": "pulumi-export",
+    "body": [
+      "export const ${1:name} = ${2:value};"
+    ],
+    "description": "Export a stack output"
+  }
+}

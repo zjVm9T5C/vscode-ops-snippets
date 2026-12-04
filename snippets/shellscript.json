@@ -1,0 +1,82 @@
+{
+  "Run verifier to a log": {
+    "prefix": "sh-verify-run",
+    "body": [
+      "#!/usr/bin/env bash",
+      "set -uo pipefail",
+      "LOG=\"/tmp/verify-session-\\$(date +%Y%m%d-%H%M).log\"",
+      "${1:sudo} ${2:./verify-session.sh} > \"\\$LOG\" 2>&1",
+      "RC=\\$?",
+      "echo \"verify_rc=\\$RC  log=\\$LOG\"",
+      "grep -E '^  FAIL|SUMMARY' \"\\$LOG\" || true",
+      "exit \\$RC"
+    ],
+    "description": "Run the read-only host verifier and persist its output"
+  },
+  "Apply a Salt state locally": {
+    "prefix": "sh-salt-apply",
+    "body": [
+      "/usr/local/sbin/salt-call --local state.apply ${1:state.name}"
+    ],
+    "description": "Apply one Salt state with salt-call in local mode"
+  },
+  "AIDE rebaseline via transient unit": {
+    "prefix": "sh-aide-rebaseline",
+    "body": [
+      "# Only after an intentional /etc or /usr change.",
+      "cp -a /var/lib/aide/aide.db.gz /var/lib/aide/aide.db.gz.bak-\\$(date +%Y%m%d)",
+      "/usr/sbin/aide --init",
+      "mv -f /var/lib/aide/aide.db.new.gz /var/lib/aide/aide.db.gz",
+      "systemctl start aide-check.service",
+      "systemctl show aide-check.service -p Result -p ExecMainStatus"
+    ],
+    "description": "Re-baseline AIDE after an approved system change"
+  },
+  "Backups in safe order": {
+    "prefix": "sh-backup-order",
+    "body": [
+      "# Host first, AI strictly afterwards. Never run concurrently.",
+      "systemctl start host-backup.service",
+      "systemctl show host-backup.service -p Result -p ExecMainStatus",
+      "${1:/home/marootiyiy/backup-ai-tooling.sh}",
+      "( cd ${2:/root/backups/2026-11-24} && sha256sum -c SHA256SUMS && sha256sum -c ai-tooling-SHA256SUMS )"
+    ],
+    "description": "Run host backup then AI backup and verify both manifests"
+  },
+  "Check effective SSH policy": {
+    "prefix": "sh-ssh-policy",
+    "body": [
+      "sshd -T -C user=${1:marootiyiy},addr=${2:127.0.0.1} \\",
+      "  | grep -iE '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) '"
+    ],
+    "description": "Read the effective sshd policy for a user and address"
+  },
+  "Mtime-keyed SSH fail-safe": {
+    "prefix": "sh-ssh-failsafe",
+    "body": [
+      "# Reapply hardening ONLY if the original window is still present.",
+      "FRAG=/etc/ssh/sshd_config.d/zz-temp-password.conf",
+      "EXPECTED=\\$(stat -c %Y \"\\$FRAG\" 2>/dev/null || echo 0)",
+      "[ \"\\$EXPECTED\" = \"${1:1795517638}\" ] || exit 0",
+      "/usr/local/sbin/salt-call --local state.apply ssh.hardening"
+    ],
+    "description": "Fail-safe pattern that refuses to act if the window changed"
+  },
+  "List nftables rules read-only": {
+    "prefix": "nft-list",
+    "body": [
+      "nft list ruleset",
+      "nft list table inet filter"
+    ],
+    "description": "Inspect nftables state without changing it"
+  },
+  "Firewall change through Salt": {
+    "prefix": "nft-salt-apply",
+    "body": [
+      "# Do not reload nftables directly. Let Salt own the rules.",
+      "/usr/local/sbin/salt-call --local state.apply firewall.init",
+      "nft list ruleset"
+    ],
+    "description": "Apply firewall rules through Salt and inspect the result"
+  }
+}

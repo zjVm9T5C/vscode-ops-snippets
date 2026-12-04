@@ -1,0 +1,59 @@
+{
+  "systemd: service unit": {
+    "prefix": "systemd-service",
+    "body": [
+      "[Unit]",
+      "Description=${1:description}",
+      "After=network-online.target",
+      "Wants=network-online.target",
+      "",
+      "[Service]",
+      "Type=${2:simple}",
+      "ExecStart=${3:/usr/bin/command}",
+      "Restart=${4:on-failure}",
+      "RestartSec=${5:5}",
+      "",
+      "[Install]",
+      "WantedBy=multi-user.target"
+    ],
+    "description": "Minimal systemd service unit"
+  },
+  "systemd: timer unit": {
+    "prefix": "systemd-timer",
+    "body": [
+      "[Unit]",
+      "Description=${1:description}",
+      "",
+      "[Timer]",
+      "OnCalendar=${2:daily}",
+      "Persistent=${3:true}",
+      "Unit=${4:name.service}",
+      "",
+      "[Install]",
+      "WantedBy=timers.target"
+    ],
+    "description": "Minimal systemd timer unit"
+  },
+  "systemd: drop-in override": {
+    "prefix": "systemd-dropin",
+    "body": [
+      "# Place in /etc/systemd/system/${1:name}.service.d/override.conf",
+      "[Service]",
+      "${2:Environment}=${3:KEY=value}"
+    ],
+    "description": "Drop-in override for an existing unit"
+  },
+  "systemd: hardening block": {
+    "prefix": "systemd-hardening",
+    "body": [
+      "NoNewPrivileges=true",
+      "PrivateTmp=true",
+      "ProtectSystem=strict",
+      "ProtectHome=true",
+      "ReadWritePaths=${1:/var/lib/service}",
+      "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6",
+      "CapabilityBoundingSet=${2:CAP_NET_BIND_SERVICE}"
+    ],
+    "description": "Common systemd sandboxing directives"
+  }
+}

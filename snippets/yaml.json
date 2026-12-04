@@ -1,0 +1,152 @@
+{
+  "Salt: file.managed with Jinja": {
+    "prefix": "salt-file-managed",
+    "body": [
+      "${1:name}:",
+      "  file.managed:",
+      "    - name: ${2:/path/to/file}",
+      "    - source: salt://${3:path/to/template}",
+      "    - template: jinja",
+      "    - user: ${4:root}",
+      "    - group: ${5:root}",
+      "    - mode: '${6:0644}'",
+      "    - require:",
+      "      - ${7:pkg: package-name}"
+    ],
+    "description": "Manage a file from a Salt template with Jinja rendering"
+  },
+  "Salt: service.running": {
+    "prefix": "salt-service-running",
+    "body": [
+      "${1:service-name}:",
+      "  service.running:",
+      "    - name: ${2:service-name}",
+      "    - enable: ${3:True}",
+      "    - watch:",
+      "      - file: ${4:config-file-id}"
+    ],
+    "description": "Enable and start a service with a config watch"
+  },
+  "Salt: pkg.installed": {
+    "prefix": "salt-pkg-installed",
+    "body": [
+      "${1:package-name}:",
+      "  pkg.installed:",
+      "    - version: ${2:latest}"
+    ],
+    "description": "Ensure a package is installed"
+  },
+  "Salt: cmd.run with onlyif": {
+    "prefix": "salt-cmd-run",
+    "body": [
+      "${1:command-id}:",
+      "  cmd.run:",
+      "    - name: ${2:command}",
+      "    - onlyif: ${3:test -f /path/to/marker}",
+      "    - runas: ${4:root}"
+    ],
+    "description": "Run a command only when a condition holds"
+  },
+  "Salt: user.present with SSH key": {
+    "prefix": "salt-user-present",
+    "body": [
+      "${1:username}:",
+      "  user.present:",
+      "    - fullname: ${2:Full Name}",
+      "    - shell: ${3:/bin/bash}",
+      "    - home: /home/${1:username}",
+      "    - ssh_authorized_keys:",
+      "      - ${4:ssh-ed25519 AAAA... comment}"
+    ],
+    "description": "Manage a local user and an authorized SSH key"
+  },
+  "Salt: fail-closed key guard": {
+    "prefix": "salt-key-guard",
+    "body": [
+      "{% set keys = salt['file.read']('${1:/path/to/authorized_keys}').splitlines() %}",
+      "{% set keys = keys | map('trim') | select | reject('match', '^#') | list %}",
+      "{% if keys | length == 0 %}",
+      "",
+      "${2:no-ssh-keys}:",
+      "  test.fail_without_changes:",
+      "    - name: >-",
+      "        No SSH public keys found. Refusing to change authentication policy",
+      "        because that would lock out all remote users.",
+      "",
+      "{% else %}",
+      "${3:hardening-state}:",
+      "  ${4:test.nop}: []",
+      "{% endif %}"
+    ],
+    "description": "Fail-closed guard: never change SSH policy before keys exist"
+  },
+  "Salt: pillar lookup": {
+    "prefix": "salt-pillar",
+    "body": [
+      "{% set ${1:name} = pillar.get('${2:section}', {}).get('${3:key}', ${4:default}) %}"
+    ],
+    "description": "Read a value from pillar with a safe default"
+  },
+  "Salt: include states": {
+    "prefix": "salt-include",
+    "body": [
+      "include:",
+      "  - ${1:state.path}"
+    ],
+    "description": "Include another Salt state file"
+  },
+  "Salt: watch and require": {
+    "prefix": "salt-requisites",
+    "body": [
+      "    - require:",
+      "      - ${1:pkg: package-name}",
+      "    - watch:",
+      "      - file: ${2:config-file-id}"
+    ],
+    "description": "Insert require and watch requisites"
+  },
+  "Kubernetes: Deployment": {
+    "prefix": "k8s-deployment",
+    "body": [
+      "apiVersion: apps/v1",
+      "kind: Deployment",
+      "metadata:",
+      "  name: ${1:name}",
+      "  namespace: ${2:default}",
+      "spec:",
+      "  replicas: ${3:1}",
+      "  selector:",
+      "    matchLabels:",
+      "      app: ${1:name}",
+      "  template:",
+      "    metadata:",
+      "      labels:",
+      "        app: ${1:name}",
+      "    spec:",
+      "      containers:",
+      "        - name: ${1:name}",
+      "          image: ${4:image:tag}",
+      "          ports:",
+      "            - containerPort: ${5:8080}"
+    ],
+    "description": "Minimal Kubernetes Deployment"
+  },
+  "Kubernetes: Service": {
+    "prefix": "k8s-service",
+    "body": [
+      "apiVersion: v1",
+      "kind: Service",
+      "metadata:",
+      "  name: ${1:name}",
+      "  namespace: ${2:default}",
+      "spec:",
+      "  selector:",
+      "    app: ${1:name}",
+      "  ports:",
+      "    - port: ${3:80}",
+      "      targetPort: ${4:8080}",
+      "  type: ${5:ClusterIP}"
+    ],
+    "description": "Minimal Kubernetes Service"
+  }
+}
